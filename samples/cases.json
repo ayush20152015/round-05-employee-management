@@ -1,0 +1,190 @@
+[
+  {
+    "title": "Employees on leave",
+    "explanation": "npm start fills an empty database with this sample data.",
+    "steps": [
+      {
+        "request": "GET /api/employees?status=on_leave",
+        "expect": {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": 3,
+                "name": "Lena Koch",
+                "departmentName": "Finance",
+                "salary": 1500000,
+                "status": "on_leave"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "An employee without a department",
+    "explanation": "Priya Nair has no department yet, and must still be found.",
+    "steps": [
+      {
+        "request": "GET /api/employees/5",
+        "expect": {
+          "status": 200,
+          "body": {
+            "id": 5,
+            "name": "Priya Nair",
+            "departmentId": null,
+            "departmentName": null,
+            "salary": 1200000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Filter by salary",
+    "explanation": "Both ends of the range are included.",
+    "steps": [
+      {
+        "request": "GET /api/employees?minSalary=1500000&maxSalary=2400000&sort=salary&order=desc",
+        "expect": {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "name": "Asha Rao",
+                "salary": 2400000
+              },
+              {
+                "name": "Dev Patel",
+                "salary": 1800000
+              },
+              {
+                "name": "Lena Koch",
+                "salary": 1500000
+              }
+            ],
+            "pagination": {
+              "total": 3
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Pages follow the filter",
+    "explanation": "Engineering has two people, so one per page makes two pages.",
+    "steps": [
+      {
+        "request": "GET /api/employees?departmentId=1&limit=1&page=2",
+        "expect": {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "name": "Dev Patel"
+              }
+            ],
+            "pagination": {
+              "page": 2,
+              "limit": 1,
+              "total": 2,
+              "totalPages": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Company summary",
+    "explanation": "Four of the five salaries are known: 6900000 / 4 = 1725000.",
+    "steps": [
+      {
+        "request": "GET /api/reports/summary",
+        "expect": {
+          "status": 200,
+          "body": {
+            "headcount": 5,
+            "totalSalary": 6900000,
+            "averageSalary": 1725000,
+            "withoutDepartment": 1,
+            "withoutSalary": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Department report",
+    "explanation": "Legal has nobody, but is still listed.",
+    "steps": [
+      {
+        "request": "GET /api/reports/departments",
+        "expect": {
+          "status": 200,
+          "body": {
+            "data": [
+              {
+                "id": 1,
+                "name": "Engineering",
+                "budget": 9000000,
+                "headcount": 2,
+                "totalSalary": 4200000,
+                "averageSalary": 2100000,
+                "remainingBudget": 4800000,
+                "topEarner": {
+                  "id": 1,
+                  "name": "Asha Rao",
+                  "salary": 2400000
+                }
+              },
+              {
+                "id": 2,
+                "name": "Finance",
+                "budget": 3000000,
+                "headcount": 2,
+                "totalSalary": 1500000,
+                "averageSalary": 1500000,
+                "remainingBudget": 1500000,
+                "topEarner": {
+                  "id": 3,
+                  "name": "Lena Koch",
+                  "salary": 1500000
+                }
+              },
+              {
+                "id": 3,
+                "name": "Legal",
+                "budget": 1000000,
+                "headcount": 0,
+                "totalSalary": 0,
+                "averageSalary": null,
+                "remainingBudget": 1000000,
+                "topEarner": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "An email address can be used once",
+    "explanation": "Capital letters make no difference.",
+    "steps": [
+      {
+        "request": "POST /api/employees",
+        "body": {
+          "name": "Another Asha",
+          "email": "ASHA@example.com",
+          "hiredOn": "2025-05-01"
+        },
+        "expect": {
+          "status": 409
+        }
+      }
+    ]
+  }
+]
